@@ -60,7 +60,7 @@ const UI = {
   renderRegisteredTracks(container, tracks, onRemove) {
     container.innerHTML = '';
     if (tracks.length === 0) {
-      container.innerHTML = '<p class="track-meta">楽曲がまだ登録されていません。左の検索から追加してください。</p>';
+      container.innerHTML = '<p class="track-meta">まだ入力されていません。上の検索から好きな曲を追加してください。</p>';
       return;
     }
 
@@ -147,7 +147,7 @@ const UI = {
             <div class="track-title">${escapeHtml(rec.title)}</div>
             <div class="track-meta">${escapeHtml(rec.artist)} • ${escapeHtml(rec.year)}</div>
           </div>
-          <span class="badge" style="background:rgba(236,72,153,0.2); color:#f472b6;">マッチ度 ${escapeHtml(rec.matchScore)}%</span>
+          <span class="badge badge-match">マッチ度 ${escapeHtml(rec.matchScore)}%</span>
         </div>
         <div class="reason-box">💡 <b>選出理由:</b> ${escapeHtml(rec.reason)}</div>
       `;
@@ -165,19 +165,15 @@ const UI = {
     }
     clusters.forEach(cluster => {
       const card = document.createElement('div');
-      card.className = 'recommend-card';
+      card.className = 'cluster-card';
       card.innerHTML = `
-        <div class="track-title">${escapeHtml(cluster.name)}
+        <div class="cluster-head">${escapeHtml(cluster.name)}
           <span class="badge">${escapeHtml(cluster.tracks.length)}曲 / ${escapeHtml(cluster.ratio)}%</span>
         </div>
-        ${cluster.tracks.map(track => `
-          <div class="track-card" style="background:transparent; padding:4px 0;">
-            ${coverImg(track)}
-            <div class="track-info">
-              <div class="track-title">${escapeHtml(track.title)}</div>
-              <div class="track-meta">${escapeHtml(track.artist)} • ${escapeHtml(track.year)}</div>
-            </div>
-          </div>`).join('')}
+        <div class="cluster-tracks">
+          ${cluster.tracks.map(track => `
+            <span class="cluster-chip">${coverImg(track)}${escapeHtml(track.title)}</span>`).join('')}
+        </div>
       `;
       container.appendChild(card);
     });
@@ -199,15 +195,15 @@ const UI = {
       const card = document.createElement('div');
       card.className = 'track-card';
       card.innerHTML = `
-        <span class="badge">${index + 1}</span>
+        <span class="badge badge-num">${index + 1}</span>
         ${coverImg(track)}
         <div class="track-info">
           <div class="track-title">${escapeHtml(track.title)}</div>
           <div class="track-meta">${escapeHtml(track.artist)} • ${escapeHtml(track.year)}</div>
         </div>
         ${isRecommendation
-          ? '<span class="badge" style="background:rgba(236,72,153,0.2); color:#f472b6;">おすすめ</span>'
-          : '<span class="badge">入力曲</span>'}
+          ? '<span class="badge badge-rec">おすすめ</span>'
+          : '<span class="badge badge-input">入力曲</span>'}
       `;
       container.appendChild(card);
     });

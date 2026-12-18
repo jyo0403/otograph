@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OtoGraph - 好きな楽曲の分析・推薦アプリ</title>
+  <title>OtoGraph - 好きな楽曲の可視化</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
@@ -12,70 +12,75 @@
   <!-- ヘッダー -->
   <header class="app-header">
     <div class="logo-group">
-      <h1>OtoGraph</h1>
-      <p>あなたの音楽の好みを可視化・言語化する楽曲分析＆推薦アプリ</p>
+      <h1>🎧 OtoGraph</h1>
+      <p>好きな楽曲の可視化 — 共通点の言語化とクラスタリングで、あなたの音楽の好みを見える化</p>
     </div>
     <button id="open-api-modal-btn" class="btn-secondary">⚙️ APIキー設定</button>
   </header>
 
-  <!-- メインコンテンツレイアウト -->
-  <main class="main-layout">
+  <!--
+    アイデア発表（チーム番号2）の画面設計どおりの4分割レイアウト
+      左上: 入力楽曲
+      右上: ユーザーを表すキャッチコピー・楽曲たちの共通点の言語化
+      左下: 入力曲＋おすすめ曲のプレイリスト・セトリ化
+      右下: オススメの曲・選出理由
+  -->
+  <main class="quad-layout">
 
-    <!-- 1. 楽曲検索・登録エリア -->
-    <section class="section-card">
-      <h2 class="section-title">🔍 1. 好きな楽曲を検索・追加</h2>
+    <!-- 左上: 入力楽曲（検索＋登録リスト） -->
+    <section class="panel panel-input" aria-label="入力楽曲">
+      <h2 class="panel-title"><span class="panel-step">1</span>入力楽曲</h2>
+      <p class="panel-lead">好きな曲を検索して、複数入力してみよう。</p>
+
       <div class="search-box">
-        <input type="text" id="search-input" class="search-input" placeholder="曲名、アーティスト、ジャンルを入力...">
+        <input type="text" id="search-input" class="search-input"
+               placeholder="曲名、アーティスト、ジャンルを入力...">
       </div>
-      <div id="search-results" class="track-list"></div>
-    </section>
+      <div id="search-results" class="track-list search-list"></div>
 
-    <!-- 2. 登録済み楽曲エリア -->
-    <section class="section-card">
-      <h2 class="section-title">🎵 登録中の楽曲</h2>
+      <h3 class="sub-title">入力した楽曲</h3>
       <div id="registered-tracks" class="track-list"></div>
     </section>
 
-    <!-- 3. AI分析 & 好みの可視化エリア (全幅) -->
-    <section class="section-card full-width">
-      <h2 class="section-title">📊 2. 音楽の好み分析 & AIキャッチコピー</h2>
-      
-      <!-- AI 言語化領域 -->
+    <!-- 右上: キャッチコピー・共通点の言語化（＋クラスタリング） -->
+    <section class="panel panel-profile" aria-label="キャッチコピーと共通点">
+      <h2 class="panel-title"><span class="panel-step">2</span>あなたを表すキャッチコピー</h2>
+
+      <!-- AIキャッチコピー＆解説 -->
       <div id="ai-result-box" class="ai-box"></div>
 
-      <!-- 楽曲たちの共通点 -->
-      <h3 class="section-title" style="font-size:14px;">楽曲たちの共通点</h3>
-      <ul id="common-points" class="track-meta" style="margin:0 0 16px 20px; line-height:1.8;"></ul>
+      <h3 class="sub-title">楽曲たちの共通点</h3>
+      <ul id="common-points" class="common-points"></ul>
 
-      <!-- 分析グラフ領域 -->
+      <!-- ジャンル・年代の構成グラフ -->
       <div class="analysis-grid">
-        <div class="section-card" style="padding:16px;">
-          <h3 class="section-title" style="font-size:14px;">ジャンル構成</h3>
+        <div class="mini-card">
+          <h3 class="sub-title">ジャンル構成</h3>
           <div id="genre-bars" class="bar-group"></div>
         </div>
-        <div class="section-card" style="padding:16px;">
-          <h3 class="section-title" style="font-size:14px;">リリース年代</h3>
+        <div class="mini-card">
+          <h3 class="sub-title">リリース年代</h3>
           <div id="era-bars" class="bar-group"></div>
         </div>
       </div>
+
+      <!-- クラスタリング（共通点エリアの下に小さく） -->
+      <h3 class="sub-title">🧩 好みのクラスタリング（ジャンル × 年代）</h3>
+      <div id="clusters" class="clusters"></div>
     </section>
 
-    <!-- 4. クラスタリングエリア (全幅) -->
-    <section class="section-card full-width">
-      <h2 class="section-title">🧩 3. 好みのクラスタリング (ジャンル × 年代)</h2>
-      <div id="clusters"></div>
+    <!-- 左下: 入力曲＋おすすめ曲のプレイリスト・セトリ -->
+    <section class="panel panel-playlist" aria-label="プレイリスト">
+      <h2 class="panel-title"><span class="panel-step">3</span>プレイリスト（セトリ）</h2>
+      <p class="panel-lead">入力曲におすすめ曲を加えた、あなた専用のセトリ。</p>
+      <div id="playlist" class="track-list playlist-list"></div>
     </section>
 
-    <!-- 5. おすすめ楽曲 & 選出理由エリア (全幅) -->
-    <section class="section-card full-width">
-      <h2 class="section-title">✨ 4. あなたへのおすすめ楽曲 (理由付き)</h2>
-      <div id="recommendations"></div>
-    </section>
-
-    <!-- 6. プレイリスト (セトリ) エリア (全幅) -->
-    <section class="section-card full-width">
-      <h2 class="section-title">🎧 5. プレイリスト (入力曲 + おすすめ曲)</h2>
-      <div id="playlist" class="track-list"></div>
+    <!-- 右下: オススメの曲・選出理由 -->
+    <section class="panel panel-recommend" aria-label="オススメの曲">
+      <h2 class="panel-title"><span class="panel-step">4</span>オススメの曲</h2>
+      <p class="panel-lead">共通点から選んだ曲と、その選出理由。新たな発見があるかも。</p>
+      <div id="recommendations" class="recommendations"></div>
     </section>
 
   </main>
@@ -83,7 +88,7 @@
   <!-- APIキー設定モーダル -->
   <div id="api-key-modal" class="modal-overlay">
     <div class="modal-content">
-      <h3 class="section-title">APIキー設定</h3>
+      <h3 class="panel-title">APIキー設定</h3>
       <p class="track-meta" style="margin-bottom:12px;">
         Gemini APIキーを設定すると、AIがよりパーソナライズされたキャッチコピーと詳細な分析文章を生成します。（未設定でも定型文モードで動作します）
       </p>

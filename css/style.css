@@ -1,126 +1,122 @@
-/* 全体基本スタイル & デザインシステム */
+/* style.css - 全体レイアウト（アイデア発表の4分割画面設計） */
+
 :root {
-  --bg-dark: #0f0f15;
-  --bg-card: #181824;
-  --bg-input: #232334;
-  --accent-primary: #6366f1;
-  --accent-primary-hover: #4f46e5;
-  --accent-secondary: #ec4899;
-  --text-main: #f3f4f6;
-  --text-muted: #9ca3af;
-  --border-color: #2e2e42;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-  --transition: all 0.25s ease-in-out;
+  --bg: #12121c;
+  --panel-bg: #1e1e2e;
+  --panel-border: #32324a;
+  --text: #f2f2f7;
+  --muted: #a7a7bd;
+  --accent: #ec4899;
+  --accent-soft: rgba(236, 72, 153, 0.16);
+  --accent2: #7c6cf0;
+  --radius: 16px;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; }
 
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  line-height: 1.6;
+  margin: 0;
   padding: 20px;
-  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 20% -10%, #2a2140 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  line-height: 1.6;
 }
 
+/* ヘッダー */
 .app-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  max-width: 1100px;
-  margin: 0 auto 30px auto;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto 20px;
 }
-
 .logo-group h1 {
-  font-size: 28px;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #fff, #f9a8d4);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
+  background-clip: text;
+  color: transparent;
 }
+.logo-group p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 
-.logo-group p {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.btn-secondary {
-  background: var(--bg-input);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 14px;
-  transition: var(--transition);
-}
-
-.btn-secondary:hover {
-  background: var(--border-color);
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14px;
-  transition: var(--transition);
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.main-layout {
-  max-width: 1100px;
-  margin: 0 auto;
+/* 4分割レイアウト: 左上=入力 / 右上=キャッチコピー・共通点
+   左下=プレイリスト / 右下=オススメ */
+.quad-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  grid-template-areas:
+    "input profile"
+    "playlist recommend";
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  align-items: start;
 }
+.panel-input     { grid-area: input; }
+.panel-profile   { grid-area: profile; }
+.panel-playlist  { grid-area: playlist; }
+.panel-recommend { grid-area: recommend; }
 
-@media (max-width: 850px) {
-  .main-layout {
-    grid-template-columns: 1fr;
-  }
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-width: 0;
 }
-
-.section-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 16px;
+.panel-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 19px;
 }
+.panel-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  flex: none;
+}
+.panel-lead { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.sub-title { margin: 18px 0 8px; font-size: 14px; color: var(--muted); }
 
-.full-width {
-  grid-column: 1 / -1;
+/* 右上パネル内の小カード（グラフ） */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+.mini-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.mini-card .sub-title { margin-top: 0; }
+
+/* 狭い画面では1カラム（入力→キャッチコピー→オススメ→プレイリストの順に読めるよう並べ替え） */
+@media (max-width: 900px) {
+  body { padding: 14px; }
+  .quad-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "input"
+      "profile"
+      "recommend"
+      "playlist";
+  }
+  .analysis-grid { grid-template-columns: 1fr; }
+  .app-header { flex-direction: column; }
 }
