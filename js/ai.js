@@ -1,7 +1,7 @@
 /**
  * ai.js - 生成AI言語化モジュール（秋永・村上担当）
  */
-export const AIProvider = {
+const AIProvider = {
   async generateSummary(analysis, apiKey) {
     if (!analysis) return null;
 
@@ -27,6 +27,7 @@ export const AIProvider = {
 - メインジャンル: ${mainGenre} (${analysis.topGenres[0]?.ratio}%)
 - 好みの年代: ${mainEra}
 - 代表アーティスト: ${topArtist}
+- 楽曲たちの共通点: ${(analysis.commonPoints || []).join(' / ')}
 
 出力フォーマット(JSON形式のみ):
 {
@@ -34,9 +35,13 @@ export const AIProvider = {
   "description": "説明文"
 }`;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+      // APIキーはURLクエリ（ログに残りやすい）ではなくヘッダーで送る
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }]
         })
@@ -49,7 +54,11 @@ export const AIProvider = {
       
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]);
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (typeof parsed.catchphrase === 'string' &&
+            typeof parsed.description === 'string') {
+          return parsed;
+        }
       }
       return fallbackData;
     } catch (err) {

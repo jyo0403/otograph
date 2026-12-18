@@ -43,6 +43,10 @@
       <!-- AI 言語化領域 -->
       <div id="ai-result-box" class="ai-box"></div>
 
+      <!-- 楽曲たちの共通点 -->
+      <h3 class="section-title" style="font-size:14px;">楽曲たちの共通点</h3>
+      <ul id="common-points" class="track-meta" style="margin:0 0 16px 20px; line-height:1.8;"></ul>
+
       <!-- 分析グラフ領域 -->
       <div class="analysis-grid">
         <div class="section-card" style="padding:16px;">
@@ -56,10 +60,22 @@
       </div>
     </section>
 
-    <!-- 4. おすすめ楽曲 & 選出理由エリア (全幅) -->
+    <!-- 4. クラスタリングエリア (全幅) -->
     <section class="section-card full-width">
-      <h2 class="section-title">✨ 3. あなたへのおすすめ楽曲 (理由付き)</h2>
+      <h2 class="section-title">🧩 3. 好みのクラスタリング (ジャンル × 年代)</h2>
+      <div id="clusters"></div>
+    </section>
+
+    <!-- 5. おすすめ楽曲 & 選出理由エリア (全幅) -->
+    <section class="section-card full-width">
+      <h2 class="section-title">✨ 4. あなたへのおすすめ楽曲 (理由付き)</h2>
       <div id="recommendations"></div>
+    </section>
+
+    <!-- 6. プレイリスト (セトリ) エリア (全幅) -->
+    <section class="section-card full-width">
+      <h2 class="section-title">🎧 5. プレイリスト (入力曲 + おすすめ曲)</h2>
+      <div id="playlist" class="track-list"></div>
     </section>
 
   </main>
@@ -79,6 +95,13 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js"></script>
+  <!-- file:// で直接開いても動くよう通常スクリプトで読み込む
+       （type="module" は file:// ではCORSでブロックされる） -->
+  <script src="js/storage.js"></script>
+  <script src="js/spotify.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
