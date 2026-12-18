@@ -8,8 +8,18 @@
  * - 4曲中1曲は「新しい出会い枠」として、未登録ジャンルから
  *   年代・アーティスト傾向に近い曲を選ぶ
  * - 理由文に比率などの具体的な数字を入れる
+ * - "R&B / J-Pop" のような複合ジャンルは分割して集計・マッチさせる
  */
-export const Analyzer = {
+
+// "R&B / J-Pop" -> ["R&B", "J-Pop"] のように複合ジャンルを分割する
+function splitGenres(genre) {
+  return String(genre || '')
+    .split(/[/／,、]/)
+    .map(g => g.trim())
+    .filter(Boolean);
+}
+
+const Analyzer = {
   analyze(registeredTracks) {
     if (!registeredTracks || registeredTracks.length === 0) {
       return null;
@@ -20,7 +30,9 @@ export const Analyzer = {
     const artistCounts = {};
 
     registeredTracks.forEach(track => {
-      genreCounts[track.genre] = (genreCounts[track.genre] || 0) + 1;
+      splitGenres(track.genre).forEach(genre => {
+        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+      });
 
       const era = `${Math.floor(track.year / 10) * 10}年代`;
       eraCounts[era] = (eraCounts[era] || 0) + 1;
@@ -39,7 +51,74 @@ export const Analyzer = {
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([name]) => name);
 
-    return { totalCount: total, topGenres, topEras, topArtists };
+    const analysis = { totalCount: total, topGenres, topEras, topArtists };
+    analysis.commonPoints = this.commonPoints(analysis, registeredTracks);
+    return analysis;
+  },
+
+  // 登録曲たちの共通点を箇条書き用テキストとして生成する（APIキー不要）
+  commonPoints(analysis, registeredTracks) {
+    const points = [];
+    const top = analysis.topGenres[0];
+    if (top) {
+      points.push(`ジャンルは「${top.name}」が中心（登録曲の${top.ratio}%）`);
+    }
+    if (analysis.topGenres[1]) {
+      const second = analysis.topGenres[1];
+      points.push(`次点は「${second.name}」（${second.ratio}%）で、好みに幅がある`);
+    }
+    const era = analysis.topEras[0];
+    if (era) {
+      points.push(`リリース年代は${era.name}に集中（${era.ratio}%）`);
+    }
+    // 複数曲あるアーティストは共通点として明示する
+    const artistCounts = {};
+    registeredTracks.forEach(t => {
+      artistCounts[t.artist] = (artistCounts[t.artist] || 0) + 1;
+    });
+    Object.entries(artistCounts)
+      .filter(([, count]) => count >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .forEach(([artist, count]) => {
+        points.push(`「${artist}」の楽曲が${count}曲あり、繰り返し聴く傾向`);
+      });
+    if (points.length === 0) {
+      points.push('まだ共通点を見つけるには曲数が少ない状態');
+    }
+    return points;
+  },
+
+  // 登録曲をメインジャンルでクラスタリングし、グループ名を
+  // 「ジャンル × 中心年代」から生成する
+  clusterTracks(registeredTracks) {
+    if (!registeredTracks || registeredTracks.length === 0) return [];
+
+    const groups = new Map();
+    registeredTracks.forEach(track => {
+      const genre = splitGenres(track.genre)[0] || 'その他';
+      if (!groups.has(genre)) groups.set(genre, []);
+      groups.get(genre).push(track);
+    });
+
+    return [...groups.entries()]
+      .map(([genre, tracks]) => {
+        const eraCounts = {};
+        tracks.forEach(t => {
+          const era = `${Math.floor(t.year / 10) * 10}年代`;
+          eraCounts[era] = (eraCounts[era] || 0) + 1;
+        });
+        const mainEra = Object.entries(eraCounts)
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+        return {
+          name: `${genre} × ${mainEra}クラスター`,
+          genre,
+          era: mainEra,
+          tracks,
+          ratio: Math.round((tracks.length / registeredTracks.length) * 100)
+        };
+      })
+      .sort((a, b) => b.tracks.length - a.tracks.length || a.name.localeCompare(b.name));
   },
 
   getRecommendations(registeredTracks, allCandidates, limit = 4) {
@@ -57,11 +136,20 @@ export const Analyzer = {
         let score = 0;
         const reasons = [];
 
-        // ジャンル: 比率で重み付け（最大40点）
-        const gRatio = genreRatio.get(track.genre) || 0;
+        // ジャンル: 複合ジャンルを分割し、最も比率の高い一致で
+        // 比率重み付け（最大40点）
+        let gRatio = 0;
+        let matchedGenre = null;
+        splitGenres(track.genre).forEach(genre => {
+          const ratio = genreRatio.get(genre) || 0;
+          if (ratio > gRatio) {
+            gRatio = ratio;
+            matchedGenre = genre;
+          }
+        });
         if (gRatio > 0) {
           score += 40 * (gRatio / 100);
-          reasons.push(`登録曲の${gRatio}%を占める「${track.genre}」の楽曲`);
+          reasons.push(`登録曲の${gRatio}%を占める「${matchedGenre}」の楽曲`);
         }
 
         // 同一アーティスト: 35点（従来の50点から抑制）
