@@ -1,207 +1,206 @@
-/* コンポーネントスタイル (検索, 楽曲カード, グラフ, AI表示, モーダル) */
+/* components.css - 楽曲カード等の部品（ジャケ写が映えるカード中心） */
 
-/* 検索フォーム */
-.search-box {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
+/* 検索 */
+.search-box { margin-bottom: 12px; }
 .search-input {
-  flex: 1;
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
   font-size: 14px;
+  outline: none;
 }
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--muted); }
 
-.search-input:focus {
-  outline: 2px solid var(--accent-primary);
-}
-
-/* 楽曲リスト & 楽曲カード */
-.track-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 380px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
+/* 楽曲カード */
+.track-list { display: flex; flex-direction: column; gap: 8px; }
+.search-list { max-height: 320px; overflow-y: auto; padding-right: 4px; }
 
 .track-card {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--bg-input);
-  padding: 10px;
-  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid transparent;
-  transition: var(--transition);
+  border-radius: 12px;
+  padding: 8px 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-
-.track-card:hover {
-  border-color: var(--border-color);
-  transform: translateX(2px);
-}
-
+.track-card:hover { border-color: var(--panel-border); background: rgba(255, 255, 255, 0.07); }
 .track-cover {
-  width: 48px;
-  height: 48px;
-  border-radius: 6px;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
   object-fit: cover;
-  background-color: var(--border-color);
+  flex: none;
+  background: #2a2a3e;
 }
-
-.track-info {
-  flex: 1;
-  min-width: 0;
-}
-
+.track-info { flex: 1; min-width: 0; }
 .track-title {
+  font-weight: 700;
   font-size: 14px;
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.track-meta { color: var(--muted); font-size: 12px; }
 
-.track-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
+/* バッジ・ボタン */
 .badge {
+  flex: none;
   font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 12px;
-  background: rgba(99, 102, 241, 0.2);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(124, 108, 240, 0.18);
+  color: #c4bcf8;
+  white-space: nowrap;
+}
+.badge-match { background: var(--accent-soft); color: #f9a8d4; font-weight: 700; }
+.badge-input { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.badge-rec { background: var(--accent-soft); color: #f9a8d4; }
+.badge-num {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-weight: 700;
 }
 
 .btn-add, .btn-remove {
-  background: none;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   border: none;
-  font-size: 18px;
   cursor: pointer;
-  color: var(--text-muted);
-  padding: 4px 8px;
-  transition: var(--transition);
+  font-size: 16px;
+  line-height: 1;
 }
+.btn-add { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.btn-add:disabled { cursor: default; }
+.btn-remove { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.btn-remove:hover { color: #fff; background: rgba(236, 72, 153, 0.35); }
 
-.btn-add:hover { color: #10b981; }
-.btn-remove:hover { color: #ef4444; }
-
-/* AIキャッチコピーカード */
-.ai-box {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(236, 72, 153, 0.15));
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.ai-catchphrase {
-  font-size: 20px;
-  font-weight: 800;
-  color: #f472b6;
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-
-.ai-description {
+.btn-primary, .btn-secondary {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  cursor: pointer;
   font-size: 14px;
-  color: var(--text-main);
-  white-space: pre-line;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
+.btn-secondary { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+
+/* キャッチコピー（右上の主役） */
+.ai-box {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(124, 108, 240, 0.18));
+  border: 1px solid rgba(236, 72, 153, 0.35);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.ai-catchphrase { font-size: 22px; font-weight: 800; line-height: 1.45; margin-bottom: 10px; }
+.ai-description { color: var(--text); font-size: 13.5px; text-align: left; }
+
+/* 共通点リスト */
+.common-points { margin: 0; padding-left: 20px; line-height: 1.9; font-size: 14px; }
+.common-points:empty::after {
+  content: "楽曲を入力すると、共通点がここに言語化されます。";
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: -20px;
 }
 
-/* グラフ・メトリクス表示 */
-.analysis-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.bar-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.bar-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+/* 構成グラフ */
+.bar-item { margin-bottom: 10px; }
 .bar-label {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 12.5px;
+  margin-bottom: 4px;
 }
-
-.bar-bg {
-  background: var(--bg-input);
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
+.bar-bg { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .bar-fill {
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
   height: 100%;
-  width: 0%;
-  transition: width 0.6s ease;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
 }
 
-/* おすすめカードと理由吹き出し */
+/* クラスタリング */
+.clusters { display: flex; flex-direction: column; gap: 10px; }
+.cluster-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--panel-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.cluster-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.cluster-tracks { display: flex; flex-wrap: wrap; gap: 8px; }
+.cluster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: 3px 12px 3px 3px;
+  font-size: 12.5px;
+}
+.cluster-chip .track-cover { width: 26px; height: 26px; border-radius: 50%; }
+
+/* オススメ曲カード（ジャケ写大きめ＋選出理由） */
+.recommendations { display: flex; flex-direction: column; gap: 12px; }
 .recommend-card {
-  background: var(--bg-input);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.recommend-card .track-card { background: transparent; padding: 0; }
+.recommend-card .track-cover { width: 68px; height: 68px; border-radius: 10px; }
+.recommend-card .track-title { font-size: 16px; white-space: normal; }
+.reason-box {
+  margin-top: 10px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
-.reason-box {
-  margin-top: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 8px 12px;
-  border-left: 3px solid var(--accent-secondary);
-  border-radius: 0 6px 6px 0;
-  font-size: 12px;
-  color: #e5e7eb;
-}
+/* プレイリスト（セトリ） */
+.playlist-list .track-card { padding: 7px 10px; }
+.playlist-list .track-cover { width: 44px; height: 44px; }
 
 /* モーダル */
 .modal-overlay {
+  display: none;
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
   align-items: center;
-  z-index: 1000;
-  opacity: 0;
-  pointer-events: none;
-  transition: var(--transition);
+  justify-content: center;
+  z-index: 100;
 }
-
-.modal-overlay.active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
+.modal-overlay.active { display: flex; }
 .modal-content {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
   padding: 24px;
-  width: 90%;
-  max-width: 480px;
+  width: min(440px, calc(100vw - 32px));
 }
